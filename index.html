@@ -1,0 +1,552 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>ソフトウェア工学 演習アプリ（モバイル対応）</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+      rel="stylesheet"
+    />
+    <style>
+      /* モバイルでのスクロールをスムーズに */
+      .scroll-smooth {
+        -webkit-overflow-scrolling: touch;
+      }
+      /* アニメーション定義 */
+      .fade-in {
+        animation: fadeIn 0.3s ease-out forwards;
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      /* 選択肢のスタイル調整 */
+      .option-label {
+        transition: all 0.15s ease-in-out;
+      }
+      /* タップ時のフィードバック */
+      .option-label:active {
+        background-color: #e0f2fe; /* blue-100 */
+        transform: scale(0.98);
+      }
+      /* チェック状態 */
+      .option-input:checked + .option-content {
+        border-color: #2563eb;
+        background-color: #eff6ff;
+        box-shadow: 0 0 0 1px #2563eb;
+      }
+      .option-content {
+        border: 2px solid #e2e8f0;
+      }
+      /* 解説文の強調 */
+      .explanation-content strong {
+        color: #1e40af;
+        font-weight: 700;
+      }
+      .explanation-content ul {
+        list-style-type: disc;
+        padding-left: 1.5em;
+        margin-top: 0.5em;
+      }
+    </style>
+  </head>
+  <body
+    class="bg-slate-100 text-slate-700 h-[100dvh] w-full flex flex-col md:items-center md:justify-center overflow-hidden"
+  >
+    <!-- App Container -->
+    <!-- Mobile: Full width/height, Desktop: Centered card -->
+    <div
+      id="app-container"
+      class="w-full h-full md:h-[85vh] md:max-h-[900px] md:max-w-4xl bg-white md:rounded-2xl shadow-2xl flex flex-col relative overflow-hidden"
+    >
+      <!-- Header (Fixed) -->
+      <div
+        class="bg-gradient-to-r from-blue-700 to-blue-600 p-4 text-white shadow-md z-20 flex-none flex justify-between items-center"
+      >
+        <div>
+          <h1 class="text-lg font-bold tracking-wide flex items-center">
+            <i class="fas fa-university mr-2 text-blue-200"></i>ソフトウェア工学
+          </h1>
+          <p class="text-blue-100 text-[10px] mt-0.5 ml-6 opacity-90">
+            講義完全準拠 / 100問演習
+          </p>
+        </div>
+        <div
+          class="text-[10px] bg-blue-800 bg-opacity-40 px-2 py-1 rounded border border-blue-400 border-opacity-30 whitespace-nowrap"
+        >
+          <i class="fas fa-mobile-alt mr-1"></i>Mobile Optimized
+        </div>
+      </div>
+
+      <!-- Progress Bar (Fixed below header) -->
+      <div
+        id="progress-container"
+        class="w-full bg-gray-100 h-1.5 flex-none hidden"
+      >
+        <div
+          id="progress-bar"
+          class="bg-blue-500 h-1.5 rounded-r-full transition-all duration-300"
+          style="width: 0%"
+        ></div>
+      </div>
+
+      <!-- Main Content Area (Scrollable) -->
+      <div
+        class="flex-1 overflow-y-auto scroll-smooth relative bg-slate-50 p-4 pb-24 md:pb-6"
+        id="scroll-area"
+      >
+        <!-- 1. Start Screen -->
+        <div
+          id="start-screen"
+          class="flex flex-col items-center justify-center min-h-full text-center space-y-6 fade-in py-4"
+        >
+          <div
+            class="w-20 h-20 bg-blue-100 rounded-full flex items-center justify-center mb-2 shadow-inner ring-4 ring-white"
+          >
+            <i class="fas fa-book-reader text-3xl text-blue-600"></i>
+          </div>
+
+          <div class="max-w-md px-4">
+            <h2 class="text-2xl font-bold mb-3 text-slate-800">
+              演習を始めましょう
+            </h2>
+            <p class="text-sm text-slate-600 leading-relaxed mb-6">
+              講義資料全範囲からランダムに10問出題。<br />
+              スマホに最適化された画面で、<br />
+              サクサク復習できます。
+            </p>
+          </div>
+
+          <div
+            class="w-full max-w-sm bg-white p-4 rounded-xl shadow-sm border border-slate-200 text-left text-xs mx-auto"
+          >
+            <h3
+              class="font-bold text-slate-700 mb-2 border-b pb-2 flex items-center"
+            >
+              <i class="fas fa-check-circle text-green-500 mr-2"></i>収録内容
+              (全100問)
+            </h3>
+            <ul class="grid grid-cols-1 gap-1.5 text-slate-600">
+              <li>・歴史 (ENIAC, NATO, 言語の変遷)</li>
+              <li>・開発プロセス (スパイラル, アジャイル)</li>
+              <li>・設計 (結合度・凝集度の詳細分類)</li>
+              <li>・マネジメント (PSP/TSP, PMBOK)</li>
+              <li>・品質保証 (テスト技法, レビュー)</li>
+            </ul>
+          </div>
+
+          <!-- Spacer for fixed bottom button -->
+          <div class="h-16"></div>
+        </div>
+
+        <!-- 2. Quiz Screen -->
+        <div
+          id="quiz-screen"
+          class="hidden flex flex-col min-h-full fade-in max-w-2xl mx-auto"
+        >
+          <div class="flex justify-between items-end mb-4 px-1">
+            <div>
+              <span
+                class="text-slate-400 text-xs font-bold uppercase tracking-wider"
+                >Question</span
+              >
+              <div class="text-2xl font-bold text-slate-800 leading-none">
+                <span id="current-question-num">1</span
+                ><span class="text-slate-300 text-lg">/10</span>
+              </div>
+            </div>
+            <span
+              id="question-type-badge"
+              class="px-3 py-1 bg-gray-100 text-gray-600 rounded-lg text-[10px] font-bold tracking-wide border border-gray-200 shadow-sm"
+            >
+              単一選択
+            </span>
+          </div>
+
+          <div
+            class="mb-6 bg-white p-5 rounded-xl border border-slate-200 shadow-sm"
+          >
+            <h3
+              id="question-text"
+              class="text-base font-bold text-slate-800 leading-relaxed"
+            >
+              <!-- Question Text -->
+            </h3>
+            <p
+              id="question-instruction"
+              class="text-xs text-slate-500 mt-3 font-medium flex items-center bg-slate-50 p-2 rounded"
+            >
+              <i class="fas fa-info-circle mr-2 text-blue-400"></i
+              ><span>指示テキスト</span>
+            </p>
+          </div>
+
+          <div id="options-container" class="space-y-3 mb-4">
+            <!-- Options -->
+          </div>
+
+          <!-- Spacer for bottom button -->
+          <div class="h-20"></div>
+        </div>
+
+        <!-- 3. Result Screen -->
+        <div
+          id="result-screen"
+          class="hidden flex flex-col min-h-full fade-in max-w-3xl mx-auto"
+        >
+          <div
+            class="text-center mb-6 bg-white p-6 rounded-2xl shadow-sm border border-slate-200 relative overflow-hidden mt-4"
+          >
+            <div
+              class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-blue-500 to-purple-500"
+            ></div>
+            <h2
+              class="text-sm font-bold mb-2 text-slate-400 uppercase tracking-widest"
+            >
+              Score
+            </h2>
+            <div class="flex items-baseline justify-center mb-2">
+              <span
+                id="score-display"
+                class="text-5xl font-black text-slate-800"
+                >0</span
+              >
+              <span class="text-2xl font-bold text-slate-300 ml-1">/10</span>
+            </div>
+            <p id="score-message" class="text-base font-bold text-slate-600">
+              結果を確認しましょう
+            </p>
+          </div>
+
+          <div class="flex-1">
+            <h3
+              class="font-bold text-slate-700 border-b border-slate-200 pb-2 mb-4 flex items-center text-sm sticky top-0 bg-slate-50 py-2 z-10"
+            >
+              <i class="fas fa-history mr-2 text-blue-500"></i> 振り返り
+            </h3>
+            <div id="review-list" class="space-y-4 pb-20">
+              <!-- Review Items -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Floating Action Button Area (Sticky Bottom) -->
+      <div
+        class="absolute bottom-0 w-full bg-white border-t border-gray-200 p-4 pb-6 md:pb-4 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] z-30 flex justify-center backdrop-blur-sm bg-opacity-95"
+      >
+        <!-- Start Button -->
+        <button
+          id="btn-start"
+          onclick="startQuiz()"
+          class="w-full max-w-md bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 rounded-xl shadow-lg transition active:scale-[0.98] flex items-center justify-center text-lg"
+        >
+          <span>演習スタート</span>
+          <i class="fas fa-play ml-2 text-sm"></i>
+        </button>
+
+        <!-- Submit/Next Button (Initially hidden) -->
+        <button
+          id="btn-submit"
+          onclick="submitAnswer()"
+          class="hidden w-full max-w-md bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 rounded-xl shadow-lg transition active:scale-[0.98] flex items-center justify-center text-lg disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          <span>回答する</span>
+          <i class="fas fa-check ml-2"></i>
+        </button>
+
+        <!-- Retry Button (Initially hidden) -->
+        <button
+          id="btn-retry"
+          onclick="startQuiz()"
+          class="hidden w-full max-w-md bg-slate-800 hover:bg-slate-700 text-white font-bold py-3.5 rounded-xl shadow-lg transition active:scale-[0.98] flex items-center justify-center text-lg"
+        >
+          <i class="fas fa-redo-alt mr-2"></i>
+          <span>もう一度挑戦</span>
+        </button>
+      </div>
+    </div>
+
+    <script>
+      // -----------------------------------------------------------------
+      //  App Logic
+      // -----------------------------------------------------------------
+      let currentQuestions = [];
+      let currentQuestionIndex = 0;
+      let userAnswers = {};
+
+      const startScreen = document.getElementById("start-screen");
+      const quizScreen = document.getElementById("quiz-screen");
+      const resultScreen = document.getElementById("result-screen");
+      const questionText = document.getElementById("question-text");
+      const optionsContainer = document.getElementById("options-container");
+      const currentNumEl = document.getElementById("current-question-num");
+      const typeBadge = document.getElementById("question-type-badge");
+      const questionInstruction = document.getElementById(
+        "question-instruction",
+      );
+      const scoreDisplay = document.getElementById("score-display");
+      const reviewList = document.getElementById("review-list");
+      const scoreMessage = document.getElementById("score-message");
+      const progressBar = document.getElementById("progress-bar");
+      const btnStart = document.getElementById("btn-start");
+      const btnSubmit = document.getElementById("btn-submit");
+      const btnRetry = document.getElementById("btn-retry");
+      const progressContainer = document.getElementById("progress-container");
+
+      // 配列シャッフル関数 (Fisher-Yates)
+      function shuffleArray(array) {
+        const newArr = [...array];
+        for (let i = newArr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [newArr[i], newArr[j]] = [newArr[j], newArr[i]];
+        }
+        return newArr;
+      }
+
+      function scrollToTop() {
+        document.getElementById("scroll-area").scrollTop = 0;
+      }
+
+      function startQuiz() {
+        currentQuestionIndex = 0;
+        userAnswers = {};
+
+        // 全100問からランダムに10問抽出
+        const shuffledPool = shuffleArray(questionPool);
+        currentQuestions = shuffledPool.slice(0, 10);
+
+        // 画面切り替え
+        startScreen.classList.add("hidden");
+        resultScreen.classList.add("hidden");
+        quizScreen.classList.remove("hidden");
+
+        // ボタン制御
+        btnStart.classList.add("hidden");
+        btnSubmit.classList.remove("hidden");
+        btnRetry.classList.add("hidden");
+        progressContainer.classList.remove("hidden");
+
+        renderQuestion();
+        scrollToTop();
+      }
+
+      function renderQuestion() {
+        const q = currentQuestions[currentQuestionIndex];
+
+        // UI更新
+        currentNumEl.textContent = currentQuestionIndex + 1;
+        const progress = (currentQuestionIndex / 10) * 100;
+        progressBar.style.width = `${progress}%`;
+
+        if (q.type === "single") {
+          typeBadge.textContent = "単一選択";
+          typeBadge.className =
+            "px-2 py-1 bg-blue-100 text-blue-700 rounded text-[10px] font-bold tracking-wide border border-blue-200";
+          questionInstruction.innerHTML =
+            '正しいものを<span class="font-bold text-blue-600">1つ</span>選んでください';
+          btnSubmit.textContent = "回答する";
+        } else {
+          typeBadge.textContent = "複数選択";
+          typeBadge.className =
+            "px-2 py-1 bg-purple-100 text-purple-700 rounded text-[10px] font-bold tracking-wide border border-purple-200";
+          questionInstruction.innerHTML =
+            '正しいものを<span class="font-bold text-purple-600">すべて</span>選んでください';
+          btnSubmit.textContent = "回答する";
+        }
+
+        questionText.innerHTML = q.text;
+        optionsContainer.innerHTML = "";
+
+        // 選択肢のシャッフル
+        const indices = q.options.map((_, i) => i);
+        const shuffledIndices = shuffleArray(indices);
+
+        shuffledIndices.forEach((originalIndex) => {
+          const optText = q.options[originalIndex];
+          const inputType = q.type === "single" ? "radio" : "checkbox";
+          const inputName = `question-${q.id}`;
+
+          const label = document.createElement("label");
+          label.className =
+            "option-label flex items-start cursor-pointer group p-3 rounded-lg border border-gray-200 bg-white active:bg-blue-50 transition-all select-none";
+          label.innerHTML = `
+                    <div class="flex items-center h-6 mr-3">
+                        <input type="${inputType}" name="${inputName}" value="${originalIndex}" class="option-input w-5 h-5 text-blue-600 border-gray-300 focus:ring-blue-500 rounded${inputType === "radio" ? "-full" : ""}">
+                    </div>
+                    <div class="text-slate-700 leading-snug flex-1 text-sm pt-0.5">
+                        ${optText}
+                    </div>
+                `;
+
+          // 選択時のスタイル制御
+          const input = label.querySelector("input");
+          input.addEventListener("change", () => {
+            if (inputType === "radio") {
+              optionsContainer
+                .querySelectorAll(".option-label")
+                .forEach((l) => {
+                  l.classList.remove("bg-blue-50", "border-blue-500");
+                });
+            }
+            if (input.checked) {
+              label.classList.add("bg-blue-50", "border-blue-500");
+            } else {
+              label.classList.remove("bg-blue-50", "border-blue-500");
+            }
+          });
+
+          optionsContainer.appendChild(label);
+        });
+      }
+
+      function submitAnswer() {
+        const q = currentQuestions[currentQuestionIndex];
+        const inputs = Array.from(
+          document.querySelectorAll(`input[name="question-${q.id}"]:checked`),
+        );
+
+        if (inputs.length === 0) {
+          // トースト通知（簡易的）
+          const toast = document.createElement("div");
+          toast.className =
+            "fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-gray-800 text-white px-6 py-3 rounded-full shadow-lg text-sm font-bold animate-pulse z-50 opacity-90";
+          toast.innerHTML =
+            '<i class="fas fa-exclamation-triangle mr-2 text-yellow-400"></i>回答を選択してください';
+          document.body.appendChild(toast);
+          setTimeout(() => toast.remove(), 1500);
+          return;
+        }
+
+        const selectedIndices = inputs.map((input) => parseInt(input.value));
+        userAnswers[q.id] = selectedIndices;
+
+        if (currentQuestionIndex < currentQuestions.length - 1) {
+          currentQuestionIndex++;
+          // フェードアニメーションリセット
+          quizScreen.classList.remove("fade-in");
+          void quizScreen.offsetWidth;
+          quizScreen.classList.add("fade-in");
+          renderQuestion();
+          scrollToTop();
+        } else {
+          showResults();
+        }
+      }
+
+      function showResults() {
+        let score = 0;
+        reviewList.innerHTML = "";
+
+        currentQuestions.forEach((q, idx) => {
+          const userSelected = userAnswers[q.id] || [];
+          userSelected.sort((a, b) => a - b);
+          const correctSorted = [...q.correct].sort((a, b) => a - b);
+
+          const isCorrect =
+            JSON.stringify(userSelected) === JSON.stringify(correctSorted);
+          if (isCorrect) score++;
+
+          const item = document.createElement("div");
+          item.className = `p-4 rounded-xl border-l-4 shadow-sm bg-white text-sm ${isCorrect ? "border-green-500" : "border-red-500"}`;
+
+          // 選択肢テキスト生成
+          const getUserText = (indices) =>
+            indices.length
+              ? indices
+                  .map(
+                    (i) =>
+                      `<li class="ml-4 list-disc marker:text-gray-400">${q.options[i]}</li>`,
+                  )
+                  .join("")
+              : '<span class="text-gray-400 italic">未回答</span>';
+          const getCorrectText = (indices) =>
+            indices
+              .map(
+                (i) =>
+                  `<li class="ml-4 list-disc marker:text-blue-400">${q.options[i]}</li>`,
+              )
+              .join("");
+
+          const sourceBadge = q.source
+            ? `<div class="mt-3 pt-2 border-t border-gray-100 text-right">
+                        <span class="inline-flex items-center text-slate-400 text-[10px] bg-slate-50 px-2 py-1 rounded">
+                            <i class="fas fa-book mr-1"></i>${q.source}
+                        </span>
+                    </div>`
+            : "";
+
+          item.innerHTML = `
+                    <div class="flex justify-between items-start mb-3">
+                        <span class="text-slate-400 font-bold text-xs uppercase">Q${idx + 1}</span>
+                        <span class="px-2 py-0.5 rounded text-[10px] font-bold text-white shadow-sm flex items-center ${isCorrect ? "bg-green-500" : "bg-red-500"}">
+                            <i class="fas ${isCorrect ? "fa-check" : "fa-times"} mr-1"></i> ${isCorrect ? "正解" : "不正解"}
+                        </span>
+                    </div>
+                    
+                    <p class="mb-3 font-bold text-slate-800 leading-snug">${q.text}</p>
+                    
+                    <div class="space-y-3 mb-4">
+                        <div class="p-3 bg-gray-50 rounded border border-slate-100">
+                            <span class="block font-bold mb-1 text-xs ${isCorrect ? "text-green-700" : "text-red-700"}">
+                                あなたの回答
+                            </span>
+                            <ul class="space-y-1 text-slate-700 text-xs">${getUserText(userSelected)}</ul>
+                        </div>
+                        ${
+                          !isCorrect
+                            ? `
+                        <div class="p-3 bg-blue-50 rounded border border-blue-100">
+                            <span class="block font-bold mb-1 text-xs text-blue-700">
+                                正解
+                            </span>
+                            <ul class="space-y-1 text-slate-700 text-xs">${getCorrectText(correctSorted)}</ul>
+                        </div>`
+                            : ""
+                        }
+                    </div>
+
+                    <div class="text-xs text-slate-700 bg-yellow-50 p-3 rounded border border-yellow-100 explanation-content leading-relaxed">
+                        <div class="flex items-center mb-1 text-yellow-800 font-bold uppercase tracking-wide text-[10px]">
+                            <i class="fas fa-lightbulb mr-1 text-yellow-500"></i> 解説
+                        </div>
+                        ${q.explanation}
+                        ${sourceBadge}
+                    </div>
+                `;
+          reviewList.appendChild(item);
+        });
+
+        scoreDisplay.textContent = score;
+
+        if (score === 10) {
+          scoreMessage.innerHTML = `<span class="text-green-600 font-bold">Perfect!! 全問正解です！</span>`;
+        } else if (score >= 8) {
+          scoreMessage.innerHTML = `<span class="text-blue-600 font-bold">Excellent! 合格圏内です。</span>`;
+        } else {
+          scoreMessage.innerHTML = `<span class="text-slate-500">復習して知識を定着させましょう。</span>`;
+        }
+
+        quizScreen.classList.add("hidden");
+        resultScreen.classList.remove("hidden");
+        btnStart.classList.add("hidden");
+        btnSubmit.classList.add("hidden");
+        btnRetry.classList.remove("hidden");
+        progressContainer.classList.add("hidden");
+        scrollToTop();
+      }
+    </script>
+    <script src="questions.js"></script>
+  </body>
+</html>
